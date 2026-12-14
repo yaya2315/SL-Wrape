@@ -127,9 +127,25 @@ window.CONTENIDO = {
     "Te quiero muchísimo, mi squishi.",
   ],
 
-  // Opcional: rutas a archivos de audio, por ejemplo "assets/audio/cancion.mp3"
-  cancion: null,
-  notaDeVoz: null,
+  // Nuestra canción (se reproduce con Spotify dentro de la página)
+  cancion: {
+    titulo: "I Wanna Be Yours",
+    artista: "Arctic Monkeys",
+    spotify: "spotify:track:5XeFesFbtLpXzIVDNQP22n",
+    nota: "la que siempre nos marcó",
+  },
+
+  // Razones por las que te amo. Se abren como papelitos doblados.
+  // OJO: estas tres son de ejemplo, cámbialas por las tuyas.
+  razones: [
+    "Por cómo te ríes, aunque te dé pena.",
+    "Porque me robas las papas y yo te dejo.",
+    "Porque hasta enojada eres lo más lindo que tengo.",
+  ],
+
+  // Nota de voz (ya mezclada con un piano suave de fondo)
+  notaDeVoz: "assets/audio/nota-de-voz.m4a",
+  notaDeVozFoto: "assets/fotos/anillo.jpg",
 
   // Stickers de personajes (PNG con fondo transparente), por ejemplo "assets/stickers/snoopy.png"
   stickers: {

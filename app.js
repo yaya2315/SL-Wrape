@@ -78,7 +78,8 @@
   // ---------- historias ----------
   const dias = diasJuntos();
   const stories = [];
-  const add = (html, { cls = "", dur = 7000, bg = "", video = false } = {}) => stories.push({ html, cls, dur, bg, video });
+  const add = (html, { cls = "", dur = 7000, bg = "", video = false, media = video, enter = null, leave = null, tick = null } = {}) =>
+    stories.push({ html, cls, dur, bg, media, enter, leave, tick });
   const fotos = Object.fromEntries(C.momentos.map((m) => [m.foto.split("/").pop().replace(".jpg", ""), m.foto]));
 
   // Portada
@@ -251,6 +252,97 @@
     if (albs[k]) albumStory(albs[k], k);
   }
 
+  // Nuestra canción
+  const nextHint = `<p class="next-hint hand fade" style="--d:1.6s">toca aquí para seguir →</p>`;
+  let spotify = null, songPlaying = false;
+  if (C.cancion && C.cancion.spotify) {
+    const c = C.cancion;
+    add(`
+      <div class="song">
+        <div class="kicker fade" style="--d:.1s">nuestra canción</div>
+        <div class="record place" style="--d:.25s">
+          <div class="vinyl"><i></i></div>
+          <div class="sleeve torn" style="--paper:#d9c3a0">
+            <span class="sleeve-side hand">lado A</span>
+            <span class="sleeve-title script">para ti</span>
+            ${ink("d-heart", "sleeve-ink")}
+          </div>
+        </div>
+        <div class="song-note-wrap place" style="--d:.7s">
+          <div class="song-note torn" style="--paper:#f3e7d4">
+            <h3>${esc(c.titulo)}</h3>
+            <p class="type">${esc(c.artista)}</p>
+            <p class="hand">${esc(c.nota || "")}</p>
+          </div>
+        </div>
+        <div class="song-player fade" style="--d:1s"><div id="spotify-embed"></div></div>
+        <p class="song-hint hand fade" style="--d:1.2s">dale play ↑ y escúchala conmigo</p>
+        ${nextHint}
+      </div>`, { cls: "s-song", bg: "#cfb7a9", dur: 0, leave: () => { if (spotify) spotify.pause(); } });
+  }
+
+  // Razones por las que la amo
+  const razones = C.razones || [];
+  if (razones.length) {
+    const papers = ["#f3e7d4", "#efd9d4", "#e9e2cc", "#f6eee2", "#e6d2c0"];
+    add(`
+      <div class="reasons">
+        <div class="kicker fade" style="--d:.1s">razones por las que</div>
+        <h2 class="title-script place" style="--d:.2s">te amo</h2>
+        <div class="folds">
+          ${razones.map((r, i) => `
+            <button class="fold place" type="button" data-i="${i}" style="--r:${((i * 37) % 13) - 6}deg;--d:${0.4 + i * 0.08}s;--paper:${papers[i % papers.length]}">
+              <span class="hand">nº ${i + 1}</span>
+            </button>`).join("")}
+        </div>
+        <p class="reasons-count hand fade" style="--d:1s">toca cada papelito · <b>0</b> de ${razones.length}</p>
+        <div class="unfold" hidden>
+          <div class="unfold-paper torn" style="--paper:#fffdf6">
+            <small class="hand"></small>
+            <p></p>
+            ${ink("d-heart", "unfold-ink")}
+          </div>
+          <span class="unfold-close hand">toca para doblarlo otra vez</span>
+        </div>
+        ${nextHint}
+      </div>`, { cls: "s-reasons", bg: "#e6c9c5", dur: 0, leave: (el) => { el.querySelector(".unfold").hidden = true; } });
+  }
+
+  // Nota de voz
+  const fmtTime = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+  if (C.notaDeVoz) {
+    const NB = 42, r = rng(11);
+    const waves = Array.from({ length: NB }, () => `<i style="--h:${(0.25 + r() * 0.6).toFixed(2)}"></i>`).join("");
+    add(`
+      <div class="voice-story">
+        <div class="kicker fade" style="--d:.1s">ponte audífonos</div>
+        <h2 class="title-script place" style="--d:.2s">escúchame</h2>
+        <figure class="photo polaroid vn-photo place" style="--r:-3deg;--d:.4s">
+          <span class="tape cream" style="--r:5deg"></span>
+          <img src="${C.notaDeVozFoto || C.portada}" alt="">
+          <figcaption class="hand">de ${esc(C.yoCorto)}, para ti</figcaption>
+        </figure>
+        <div class="vn-wrap place" style="--d:.8s">
+          <div class="vn-card torn" style="--paper:#f3e7d4">
+            <div class="vn-wave" aria-hidden="true">${waves}</div>
+            <div class="vn-time"><span class="vn-cur">0:00</span><span class="vn-dur"></span></div>
+            <button class="sound" type="button" hidden>toca para escucharme 🔊</button>
+          </div>
+        </div>
+        <audio class="vn" src="${C.notaDeVoz}" preload="auto"></audio>
+        ${ink("d-sparkle", "vn-ink")}
+      </div>`, {
+      cls: "s-voice", bg: "#d3b6bb", dur: 60000, media: true,
+      tick: (el) => {
+        const a = el.querySelector("audio");
+        if (!a.duration) return;
+        const p = a.currentTime / a.duration;
+        el.querySelectorAll(".vn-wave i").forEach((b, k) => b.classList.toggle("on", k / NB < p));
+        el.querySelector(".vn-cur").textContent = fmtTime(a.currentTime);
+      },
+    });
+  }
+
   // Carta
   const parrafos = C.carta.map((p) => `<p>${esc(p).replace("{dias}", fmt(dias))}</p>`).join("");
   add(`
@@ -260,13 +352,61 @@
           <h2>Para ${esc(C.ella)}</h2>
           ${parrafos}
           <p class="sign">${esc(C.yoCorto)}</p>
-          ${C.notaDeVoz ? `<audio class="voice" controls src="${C.notaDeVoz}"></audio>` : ""}
           ${ink("d-heart")}
         </article>
       </div>
-      <button class="replay" type="button">ver otra vez</button>
       ${sticker("snoopy2")}
+      ${nextHint}
     </div>`, { cls: "s-letter", bg: "#d8aeab", dur: 0 });
+
+  // Y sigue contando (en vivo)
+  const TZ = -6 * 3600e3;
+  const pad2 = (n) => String(n).padStart(2, "0");
+  function desde() {
+    const a = new Date(Date.parse(C.inicio) + TZ), b = new Date(Date.now() + TZ);
+    const sod = (d) => d.getUTCHours() * 3600 + d.getUTCMinutes() * 60 + d.getUTCSeconds();
+    let y = b.getUTCFullYear() - a.getUTCFullYear(), m = b.getUTCMonth() - a.getUTCMonth(), d = b.getUTCDate() - a.getUTCDate();
+    let secs = sod(b) - sod(a);
+    if (secs < 0) { secs += 86400; d--; }
+    if (d < 0) { m--; d += new Date(Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), 0)).getUTCDate(); }
+    if (m < 0) { y--; m += 12; }
+    return { y, m, d, h: Math.floor(secs / 3600), mi: Math.floor((secs % 3600) / 60), s: secs % 60 };
+  }
+  const plural = (n, a, b) => (n === 1 ? a : b);
+  let lastSec = -1;
+  add(`
+    <div class="forever">
+      <div class="kicker fade" style="--d:.1s">y sigue contando…</div>
+      <div class="ledger-wrap place" style="--d:.3s">
+        <div class="ledger torn" style="--paper:#f6eee2">
+          <span class="tape sage" style="--r:-3deg"></span>
+          <p class="ledger-since type">desde el 20 · jul · 2023</p>
+          <div class="ledger-row"><b class="f-y">0</b><span class="hand f-yl">años</span></div>
+          <div class="ledger-row"><b class="f-m">0</b><span class="hand f-ml">meses</span></div>
+          <div class="ledger-row"><b class="f-d">0</b><span class="hand f-dl">días</span></div>
+          <div class="ledger-clock type"><span class="f-h">00</span>:<span class="f-mi">00</span>:<span class="f-s">00</span></div>
+          <p class="ledger-units hand">horas · minutos · segundos</p>
+        </div>
+      </div>
+      <div class="forever-note-wrap place" style="--d:1.1s">
+        <p class="forever-note torn hand" style="--paper:#efd9d4">y no quiero que pare nunca</p>
+      </div>
+      ${ink("d-heart", "forever-ink")}
+      <button class="replay fade" style="--d:1.8s" type="button">ver otra vez</button>
+    </div>`, {
+    cls: "s-forever", bg: "#d8aeab", dur: 0,
+    enter: () => { lastSec = -1; },
+    tick: (el) => {
+      const t = desde();
+      if (t.s === lastSec) return;
+      lastSec = t.s;
+      const set = (c, v) => (el.querySelector(c).textContent = v);
+      set(".f-y", t.y); set(".f-yl", plural(t.y, "año", "años"));
+      set(".f-m", t.m); set(".f-ml", plural(t.m, "mes", "meses"));
+      set(".f-d", t.d); set(".f-dl", plural(t.d, "día", "días"));
+      set(".f-h", pad2(t.h)); set(".f-mi", pad2(t.mi)); set(".f-s", pad2(t.s));
+    },
+  });
 
   // ---------- reproductor ----------
   const stage = $("#stage");
@@ -278,11 +418,17 @@
   dressPaper(document);
   const els = [...stage.children];
   const fills = [...bars.querySelectorAll("i")];
-  const vidOf = (i) => (stories[i] && stories[i].video ? els[i].querySelector("video") : null);
+  const vidOf = (i) => (stories[i] && stories[i].media ? els[i].querySelector("video, audio") : null);
+  const allMedia = els.map((_, i) => vidOf(i)).filter(Boolean);
   els.forEach((el, i) => {
     const v = vidOf(i);
     if (!v) return;
-    v.addEventListener("loadedmetadata", () => { if (v.duration) stories[i].dur = v.duration * 1000; });
+    v.addEventListener("loadedmetadata", () => {
+      if (!v.duration) return;
+      stories[i].dur = v.duration * 1000;
+      const d = el.querySelector(".vn-dur");
+      if (d) d.textContent = fmtTime(v.duration);
+    });
     const btn = el.querySelector(".sound");
     btn.addEventListener("click", () => { v.muted = false; btn.hidden = true; if (!paused) v.play().catch(() => {}); });
   });
@@ -293,8 +439,8 @@
     v.currentTime = 0;
     v.muted = false;
     v.play().then(() => { btn.hidden = true; }).catch(() => {
-      v.muted = true; btn.hidden = false;
-      v.play().catch(() => {});
+      btn.hidden = false;
+      if (v.tagName === "VIDEO") { v.muted = true; v.play().catch(() => {}); }
     });
     // precarga los siguientes videos
     for (let k = i + 1; k < Math.min(stories.length, i + 4); k++) { const n = vidOf(k); if (n) n.preload = "auto"; }
@@ -330,7 +476,11 @@
   function go(i) {
     if (i < 0) i = 0;
     if (i >= stories.length) return;
-    if (cur >= 0) { els[cur].classList.remove("active"); const pv = vidOf(cur); if (pv) pv.pause(); }
+    if (cur >= 0) {
+      els[cur].classList.remove("active");
+      const pv = vidOf(cur); if (pv) pv.pause();
+      if (stories[cur].leave) stories[cur].leave(els[cur]);
+    }
     cur = i;
     fills.forEach((f, k) => (f.style.width = k < cur ? "100%" : "0%"));
     const el = els[cur];
@@ -339,6 +489,7 @@
     const letter = el.querySelector(".letter");
     if (letter) letter.scrollTop = 0;
     runCounts(el);
+    if (stories[cur].enter) stories[cur].enter(el);
     playVideo(cur);
     elapsed = 0;
     last = performance.now();
@@ -349,6 +500,7 @@
   function loop(t) {
     const s = stories[cur];
     const v = vidOf(cur);
+    if (s && s.tick) s.tick(els[cur]);
     if (v) {
       if (v.duration) fills[cur].style.width = Math.min(100, (v.currentTime / v.duration) * 100) + "%";
       if (v.ended) go(cur + 1);
@@ -367,7 +519,7 @@
   let downAt = 0, downX = 0, downY = 0, moved = false, holdTimer = 0;
   const pauseHint = $("#pause-hint");
   stage.addEventListener("pointerdown", (e) => {
-    if (e.target.closest("button, audio, a")) return;
+    if (e.target.closest("button, audio, a, .unfold, iframe")) return;
     downAt = performance.now(); downX = e.clientX; downY = e.clientY; moved = false;
     holdTimer = setTimeout(() => { setPaused(true); pauseHint.classList.add("on"); }, 220);
   });
@@ -385,7 +537,7 @@
     const r = stage.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width;
     if (x < 0.3) go(cur - 1);
-    else if (stories[cur].dur) go(cur + 1);
+    else go(cur + 1);
   };
   stage.addEventListener("pointerup", release);
   stage.addEventListener("pointercancel", release);
@@ -399,15 +551,66 @@
   document.addEventListener("visibilitychange", () => { if (cur >= 0) setPaused(document.hidden); });
   stage.querySelector(".replay").addEventListener("click", () => go(0));
 
+  const rs = stage.querySelector(".s-reasons");
+  if (rs) {
+    const unfold = rs.querySelector(".unfold");
+    const opened = new Set();
+    rs.querySelectorAll(".fold").forEach((b) => b.addEventListener("click", () => {
+      const i = +b.dataset.i;
+      opened.add(i);
+      b.classList.add("opened");
+      rs.querySelector(".reasons-count b").textContent = opened.size;
+      unfold.querySelector("small").textContent = `razón nº ${i + 1}`;
+      unfold.querySelector("p").textContent = razones[i];
+      unfold.hidden = false;
+      unfold.classList.remove("in"); void unfold.offsetWidth; unfold.classList.add("in");
+    }));
+    unfold.addEventListener("click", () => { unfold.hidden = true; });
+  }
+
+  // Spotify: se carga el reproductor oficial dentro de la historia de la canción
+  if (C.cancion && C.cancion.spotify && $("#spotify-embed")) {
+    window.onSpotifyIframeApiReady = (API) => {
+      API.createController($("#spotify-embed"), { uri: C.cancion.spotify, width: "100%", height: 80 }, (ctrl) => {
+        spotify = ctrl;
+        ctrl.addListener("playback_update", (e) => {
+          songPlaying = !e.data.isPaused;
+          stage.querySelector(".s-song").classList.toggle("playing", songPlaying);
+        });
+      });
+    };
+    const sc = document.createElement("script");
+    sc.src = "https://open.spotify.com/embed/iframe-api/v1";
+    sc.async = true;
+    document.head.appendChild(sc);
+  }
+
+  // Ondas reales de la nota de voz
+  if (C.notaDeVoz && window.AudioContext) {
+    fetch(C.notaDeVoz).then((r) => r.arrayBuffer()).then((buf) => new Promise((ok, ko) => {
+      const ac = new AudioContext();
+      ac.decodeAudioData(buf, (b) => { ok(b); ac.close(); }, ko);
+    })).then((b) => {
+      const d = b.getChannelData(0), bars = stage.querySelectorAll(".vn-wave i"), n = bars.length;
+      const seg = Math.floor(d.length / n), rms = [];
+      for (let k = 0; k < n; k++) {
+        let acc = 0;
+        for (let j = k * seg; j < (k + 1) * seg; j += 16) acc += d[j] * d[j];
+        rms.push(Math.sqrt(acc / (seg / 16)));
+      }
+      const mx = Math.max(...rms) || 1;
+      bars.forEach((el, k) => el.style.setProperty("--h", Math.max(0.12, rms[k] / mx).toFixed(2)));
+    }).catch(() => {});
+  }
+
   // ---------- abrir el sobre ----------
-  let song = null;
-  if (C.cancion) { song = new Audio(C.cancion); song.loop = true; song.volume = 0.6; }
 
   $("#envelope").addEventListener("click", () => {
     const intro = $("#intro");
     if (intro.classList.contains("opening")) return;
     intro.classList.add("opening");
-    if (song) song.play().catch(() => {});
+    // desbloquea el sonido en iPhone: play + pause dentro del toque
+    allMedia.forEach((m) => { m.muted = false; const p = m.play(); m.pause(); if (p) p.catch(() => {}); });
     setTimeout(() => {
       show("stories");
       go(0);
