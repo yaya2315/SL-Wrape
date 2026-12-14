@@ -118,13 +118,14 @@ window.CONTENIDO = {
     },
   ],
 
-  // La carta. {dias} se cambia solo por los días que llevan juntos.
+  // La carta: es el mismo texto que dice la nota de voz, palabra por palabra.
   carta: [
-    "Feliz Navidad, mi botellita de ketchup.",
-    "Ya son {dias} días desde aquel 20 de julio de 2023, y me sigue pasando lo mismo: te veo y se me olvida todo lo demás.",
-    "Gracias por cada recreo, por cada cumple, por las papas que me robas y por los enojos que se te quitan con una hamburguesa. Gracias por aguantarme, por cuidarme y por dejarme cuidarte.",
-    "Hace poco te prometí algo con un anillo, y aquí te lo vuelvo a decir: lo voy a cumplir.",
+    "Feliz Navidad, mi querida botellita de ketchup.",
+    "Ya son 1.243 días desde el día 20 de julio de 2023, y me sigue pasando hasta el día de hoy lo mismo: te veo y se me olvida todo lo demás.",
+    "Gracias por cada recreo, por cada cumple, por las papas que muchas veces me robas y por los enojos que se te quitan con una hamburguesa. Gracias por aguantarme, por cuidarme y por dejarme cuidarte.",
+    "Hace poco te prometí algo con un anillo, y aquí te lo vuelvo a decir hasta el día de hoy: lo voy a cumplir.",
     "Te quiero muchísimo, mi squishi.",
+    "Te amo.",
   ],
 
   // Nuestra canción (se reproduce con Spotify dentro de la página)
@@ -143,9 +144,11 @@ window.CONTENIDO = {
     "Porque hasta enojada eres lo más lindo que tengo.",
   ],
 
-  // Nota de voz (ya mezclada con un piano suave de fondo)
+  // Nota de voz: tú leyendo la carta. Mientras suena, cada palabra se pinta de rojo.
   notaDeVoz: "assets/audio/nota-de-voz.m4a",
-  notaDeVozFoto: "assets/fotos/anillo.jpg",
+  // Segundo en que empieza y termina cada palabra (título "Para Sofía Liliana" + carta).
+  // Si cambias el texto o el audio, hay que volver a sacar estos tiempos.
+  cartaTiempos: [[2.0,2.74],[2.74,3.26],[3.26,3.88],[4.34,5.02],[5.02,5.42],[5.56,5.72],[5.72,6.16],[6.16,6.76],[6.76,6.94],[6.94,7.22],[8.16,8.36],[8.36,8.6],[8.6,10.38],[10.38,10.88],[10.88,11.3],[11.3,11.62],[11.62,11.94],[11.94,13.44],[13.44,13.7],[13.7,14.1],[14.1,14.26],[14.26,15.2],[16.04,16.72],[16.72,16.86],[16.86,17.18],[17.18,17.76],[17.76,18.02],[18.02,18.16],[18.16,18.34],[18.34,18.52],[18.52,18.66],[18.66,18.78],[18.78,19.14],[19.58,20.2],[20.2,20.58],[20.58,20.96],[20.96,21.08],[21.08,21.22],[21.22,21.56],[21.56,21.92],[21.92,22.14],[22.14,22.48],[24.16,24.76],[24.76,25.36],[25.36,25.66],[25.66,26.28],[27.16,27.24],[27.24,27.52],[27.52,28.28],[28.5,28.6],[28.6,28.76],[28.76,29.18],[29.18,29.42],[29.42,30.24],[30.24,30.64],[30.64,30.86],[30.86,31.32],[31.6,32.14],[32.14,32.32],[32.32,32.54],[32.54,32.98],[32.98,33.18],[33.18,33.32],[33.32,33.48],[33.48,33.94],[33.94,34.12],[34.12,34.32],[34.32,34.92],[35.76,36.22],[36.22,36.5],[36.5,37.16],[37.6,37.96],[37.96,38.5],[38.5,38.86],[38.86,39.08],[39.08,39.62],[39.62,40.2],[41.06,41.66],[41.66,42.1],[42.1,42.6],[42.6,43.12],[43.12,43.5],[43.76,44.42],[44.42,44.62],[44.62,44.9],[45.84,46.04],[46.04,46.24],[46.24,46.4],[46.4,46.54],[46.54,46.84],[46.84,46.94],[46.94,47.26],[47.26,47.56],[47.56,47.74],[47.74,47.9],[47.9,48.04],[48.04,48.22],[48.66,49.26],[49.26,49.48],[49.48,49.54],[49.54,50.06],[50.06,51.04],[51.04,51.32],[51.32,51.96],[52.62,53.18],[53.18,53.84],[54.34,54.74],[54.74,54.98]],
 
   // Stickers de personajes (PNG con fondo transparente), por ejemplo "assets/stickers/snoopy.png"
   stickers: {

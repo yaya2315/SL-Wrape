@@ -78,8 +78,8 @@
   // ---------- historias ----------
   const dias = diasJuntos();
   const stories = [];
-  const add = (html, { cls = "", dur = 7000, bg = "", video = false, media = video, enter = null, leave = null, tick = null } = {}) =>
-    stories.push({ html, cls, dur, bg, media, enter, leave, tick });
+  const add = (html, { cls = "", dur = 7000, bg = "", video = false, media = video, stay = false, enter = null, leave = null, tick = null } = {}) =>
+    stories.push({ html, cls, dur, bg, media, stay, enter, leave, tick });
   const fotos = Object.fromEntries(C.momentos.map((m) => [m.foto.split("/").pop().replace(".jpg", ""), m.foto]));
 
   // Portada
@@ -308,56 +308,59 @@
       </div>`, { cls: "s-reasons", bg: "#e6c9c5", dur: 0, leave: (el) => { el.querySelector(".unfold").hidden = true; } });
   }
 
-  // Nota de voz
   const fmtTime = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
-  if (C.notaDeVoz) {
-    const NB = 42, r = rng(11);
-    const waves = Array.from({ length: NB }, () => `<i style="--h:${(0.25 + r() * 0.6).toFixed(2)}"></i>`).join("");
-    add(`
-      <div class="voice-story">
-        <div class="kicker fade" style="--d:.1s">ponte audífonos</div>
-        <h2 class="title-script place" style="--d:.2s">escúchame</h2>
-        <figure class="photo polaroid vn-photo place" style="--r:-3deg;--d:.4s">
-          <span class="tape cream" style="--r:5deg"></span>
-          <img src="${C.notaDeVozFoto || C.portada}" alt="">
-          <figcaption class="hand">de ${esc(C.yoCorto)}, para ti</figcaption>
-        </figure>
-        <div class="vn-wrap place" style="--d:.8s">
-          <div class="vn-card torn" style="--paper:#f3e7d4">
-            <div class="vn-wave" aria-hidden="true">${waves}</div>
-            <div class="vn-time"><span class="vn-cur">0:00</span><span class="vn-dur"></span></div>
-            <button class="sound" type="button" hidden>toca para escucharme 🔊</button>
-          </div>
-        </div>
-        <audio class="vn" src="${C.notaDeVoz}" preload="auto"></audio>
-        ${ink("d-sparkle", "vn-ink")}
-      </div>`, {
-      cls: "s-voice", bg: "#d3b6bb", dur: 60000, media: true,
-      tick: (el) => {
-        const a = el.querySelector("audio");
-        if (!a.duration) return;
-        const p = a.currentTime / a.duration;
-        el.querySelectorAll(".vn-wave i").forEach((b, k) => b.classList.toggle("on", k / NB < p));
-        el.querySelector(".vn-cur").textContent = fmtTime(a.currentTime);
-      },
-    });
-  }
 
-  // Carta
-  const parrafos = C.carta.map((p) => `<p>${esc(p).replace("{dias}", fmt(dias))}</p>`).join("");
+  // Carta: cada palabra es un <span> que se pinta de rojo cuando Leo la dice en el audio
+  let wk = 0;
+  const words = (txt) => esc(txt).split(/\s+/).filter(Boolean).map((w) => `<span class="w" data-k="${wk++}">${w}</span>`).join(" ");
+  const tituloCarta = words(`Para ${C.ella}`);
+  const parrafos = C.carta.map((p) => `<p>${words(p.replace("{dias}", fmt(dias)))}</p>`).join("");
+  const T = C.cartaTiempos || [];
+  let lastWord = -2;
   add(`
     <div class="letter-wrap">
       <div class="letter-shadow torn place" style="--d:.1s;--paper:#fffdf6">
-        <article class="letter">
-          <h2>Para ${esc(C.ella)}</h2>
+        <article class="letter${C.notaDeVoz ? " karaoke" : ""}">
+          <h2>${tituloCarta}</h2>
           ${parrafos}
           <p class="sign">${esc(C.yoCorto)}</p>
           ${ink("d-heart")}
         </article>
       </div>
+      ${C.notaDeVoz ? `
+      <div class="letter-audio fade" style="--d:.6s">
+        <button class="la-play" type="button"><span class="la-icon">❚❚</span> <span class="la-label">pausar mi voz</span></button>
+        <span class="la-time"><span class="vn-cur">0:00</span> / <span class="vn-dur">–</span></span>
+        <button class="sound" type="button" hidden>toca para escucharme 🔊</button>
+        <audio src="${C.notaDeVoz}" preload="auto"></audio>
+      </div>` : ""}
       ${sticker("snoopy2")}
       ${nextHint}
-    </div>`, { cls: "s-letter", bg: "#d8aeab", dur: 0 });
+    </div>`, {
+    cls: "s-letter", bg: "#d8aeab", dur: 0, media: !!C.notaDeVoz, stay: true,
+    enter: () => { lastWord = -2; },
+    tick: (el) => {
+      const a = el.querySelector("audio");
+      if (!a) return;
+      const t = a.currentTime;
+      let k = -1;
+      while (k + 1 < T.length && T[k + 1][0] <= t + 0.05) k++;
+      const playing = !a.paused && !a.ended;
+      el.querySelector(".la-icon").textContent = playing ? "❚❚" : "▶";
+      el.querySelector(".la-label").textContent = playing ? "pausar mi voz" : a.ended ? "escucharme otra vez" : "escuchar mi voz";
+      el.querySelector(".vn-cur").textContent = fmtTime(t);
+      if (k === lastWord) return;
+      lastWord = k;
+      const ws = el.querySelectorAll(".w");
+      ws.forEach((w, i) => { w.classList.toggle("said", i <= k); w.classList.toggle("now", i === k && t < T[k][1] + 0.25); });
+      // mantiene la palabra que suena a la vista
+      const now = ws[k], box = el.querySelector(".letter");
+      if (now && playing) {
+        const r = now.getBoundingClientRect(), b = box.getBoundingClientRect();
+        if (r.bottom > b.bottom - 60 || r.top < b.top + 20) box.scrollTo({ top: box.scrollTop + (r.top - b.top) - b.height * 0.35, behavior: "smooth" });
+      }
+    },
+  });
 
   // Y sigue contando (en vivo)
   const TZ = -6 * 3600e3;
@@ -445,10 +448,13 @@
     // precarga los siguientes videos
     for (let k = i + 1; k < Math.min(stories.length, i + 4); k++) { const n = vidOf(k); if (n) n.preload = "auto"; }
   }
+  let wasPlaying = false;
   function setPaused(p) {
     paused = p;
     const v = vidOf(cur);
-    if (v) { if (p) v.pause(); else v.play().catch(() => {}); }
+    if (!v) return;
+    if (p) { wasPlaying = !v.paused && !v.ended; v.pause(); }
+    else if (wasPlaying) v.play().catch(() => {});
   }
 
   let cur = -1, elapsed = 0, last = 0, paused = false, raf = 0;
@@ -503,7 +509,7 @@
     if (s && s.tick) s.tick(els[cur]);
     if (v) {
       if (v.duration) fills[cur].style.width = Math.min(100, (v.currentTime / v.duration) * 100) + "%";
-      if (v.ended) go(cur + 1);
+      if (v.ended && !s.stay) go(cur + 1);
     } else if (!paused && s && s.dur) {
       elapsed += t - last;
       fills[cur].style.width = Math.min(100, (elapsed / s.dur) * 100) + "%";
@@ -551,6 +557,15 @@
   document.addEventListener("visibilitychange", () => { if (cur >= 0) setPaused(document.hidden); });
   stage.querySelector(".replay").addEventListener("click", () => go(0));
 
+  const la = stage.querySelector(".letter-audio");
+  if (la) {
+    const a = la.querySelector("audio");
+    la.querySelector(".la-play").addEventListener("click", () => {
+      if (a.paused || a.ended) { if (a.ended) a.currentTime = 0; a.muted = false; a.play().catch(() => {}); la.querySelector(".sound").hidden = true; }
+      else a.pause();
+    });
+  }
+
   const rs = stage.querySelector(".s-reasons");
   if (rs) {
     const unfold = rs.querySelector(".unfold");
@@ -583,24 +598,6 @@
     sc.src = "https://open.spotify.com/embed/iframe-api/v1";
     sc.async = true;
     document.head.appendChild(sc);
-  }
-
-  // Ondas reales de la nota de voz
-  if (C.notaDeVoz && window.AudioContext) {
-    fetch(C.notaDeVoz).then((r) => r.arrayBuffer()).then((buf) => new Promise((ok, ko) => {
-      const ac = new AudioContext();
-      ac.decodeAudioData(buf, (b) => { ok(b); ac.close(); }, ko);
-    })).then((b) => {
-      const d = b.getChannelData(0), bars = stage.querySelectorAll(".vn-wave i"), n = bars.length;
-      const seg = Math.floor(d.length / n), rms = [];
-      for (let k = 0; k < n; k++) {
-        let acc = 0;
-        for (let j = k * seg; j < (k + 1) * seg; j += 16) acc += d[j] * d[j];
-        rms.push(Math.sqrt(acc / (seg / 16)));
-      }
-      const mx = Math.max(...rms) || 1;
-      bars.forEach((el, k) => el.style.setProperty("--h", Math.max(0.12, rms[k] / mx).toFixed(2)));
-    }).catch(() => {});
   }
 
   // ---------- abrir el sobre ----------

@@ -412,6 +412,20 @@ img { -webkit-user-drag: none; }
 .letter p:last-of-type { margin-bottom: 0; }
 .letter .sign { font-family: var(--script); font-size: 2.3rem; text-align: right; color: var(--wine); margin-top: 34px; }
 .voice { width: 100%; margin-top: 20px; }
+/* carta que se pinta mientras Leo la lee */
+.letter.karaoke .w { transition: color .25s ease; }
+.letter.karaoke .w.said { color: #b3202c; }
+.letter.karaoke h2 .w { color: rgba(140, 47, 57, .5); }
+.letter.karaoke h2 .w.said { color: #b3202c; }
+.letter.karaoke .w.now { background: linear-gradient(transparent 62%, rgba(179, 32, 44, .18) 62% 92%, transparent 92%); }
+.letter-audio { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0 4px; flex-wrap: wrap; }
+.la-play {
+  font-family: var(--type); font-size: .85rem; color: var(--cream); cursor: pointer;
+  background: var(--wine) var(--grain); border: 0; padding: 10px 14px; box-shadow: var(--shadow-paper);
+}
+.la-time { font-family: var(--type); font-size: .85rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.letter-audio .sound { position: static; translate: none; }
+.letter-audio .sound[hidden] { display: none; }
 .letter .ink { position: relative; width: 44px; height: 44px; margin: 14px auto 0; color: var(--wine); }
 .replay {
   font-family: var(--type); font-size: .85rem; color: var(--ink); cursor: pointer; letter-spacing: .12em; text-transform: uppercase;
@@ -489,23 +503,6 @@ img { -webkit-user-drag: none; }
 .unfold-paper p { font-family: var(--pen); font-size: 2rem; line-height: 1.2; color: #3e2a5a; }
 .unfold-ink { position: relative; width: 34px; height: 34px; margin: 0 auto; color: var(--wine); }
 .unfold-close { font-size: 1.4rem; color: var(--cream); }
-
-/* Nota de voz */
-.voice-story { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; }
-.voice-story .title-script { font-size: 4.2rem; margin-top: -4px; }
-.vn-photo { width: 76%; margin-top: 20px; }
-.vn-photo img { aspect-ratio: 4 / 4.4; height: auto; }
-.vn-photo figcaption { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 1.5rem; line-height: 1; color: var(--ink); }
-.vn-photo .tape { top: -11px; left: calc(50% - 46px); }
-.vn-wrap { width: 100%; margin-top: auto; filter: drop-shadow(0 5px 8px rgba(70, 35, 25, .2)); rotate: 1deg; }
-.vn-card { padding: 20px 20px 14px; }
-.vn-wave { display: flex; align-items: center; gap: 3px; height: 54px; }
-.vn-wave i { flex: 1; height: calc(var(--h) * 100%); min-height: 3px; border-radius: 2px; background: rgba(90, 47, 39, .3); transition: background .2s ease; }
-.vn-wave i.on { background: var(--wine); }
-.vn-time { display: flex; justify-content: space-between; font-size: .85rem; color: var(--ink-soft); margin-top: 10px; font-variant-numeric: tabular-nums; }
-.vn-card .sound { position: static; translate: none; display: block; margin: 12px auto 0; }
-.vn-card .sound[hidden] { display: none; }
-.vn-ink { width: 40px; height: 40px; right: 4%; top: 64px; }
 
 /* Y sigue contando */
 .forever { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; }
