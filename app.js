@@ -100,7 +100,7 @@
           <img src="${fotos.anillo || C.portada}" alt="">
         </figure>
         <div class="cover-note-wrap place" style="--d:1.4s">
-          <p class="cover-note hand" data-torn="tblr" data-amp="3">para ${esc(C.ellaCorto)}, de ${esc(C.yoCorto)}</p>
+          <p class="cover-note hand torn">para ${esc(C.ellaCorto)}, de ${esc(C.yoCorto)}</p>
         </div>
         ${sticker("snoopy")}
       </div>
@@ -163,7 +163,7 @@
       <div class="nicks-list">
         ${C.apodos.map((a, i) => `
           <div class="nick-wrap place" style="--d:${0.5 + i * 0.3}s;--r:${rot[i % rot.length]}deg">
-            <p class="nick" data-torn="lr" data-amp="4" style="--bgc:${tones[i % tones.length]}">${esc(a)}</p>
+            <p class="nick torn" style="--paper:${tones[i % tones.length]}">${esc(a)}</p>
           </div>`).join("")}
       </div>
       <p class="nicks-foot fade" style="--d:${0.7 + C.apodos.length * 0.3}s">…y todas significan lo mismo: <b>te quiero</b></p>
@@ -199,7 +199,7 @@
           <img src="${m.foto}" alt="${esc(m.titulo)}">
         </figure>
         <div class="cap-wrap place" style="--d:.7s;--r2:${-side * 2}deg">
-          <div class="caption" data-torn="tblr" data-amp="3">
+          <div class="caption torn">
             <span class="stamp">${esc(m.fecha)}</span>
             <h3>${esc(m.titulo)}</h3>
             <p>${esc(m.texto)}</p>
@@ -213,8 +213,8 @@
   const parrafos = C.carta.map((p) => `<p>${esc(p).replace("{dias}", fmt(dias))}</p>`).join("");
   add(`
     <div class="letter-wrap">
-      <div class="letter-shadow place" style="--d:.1s">
-        <article class="letter" data-torn="t" data-amp="6">
+      <div class="letter-shadow torn place" style="--d:.1s;--paper:#fffdf6">
+        <article class="letter">
           <h2>Para ${esc(C.ella)}</h2>
           ${parrafos}
           <p class="sign">${esc(C.yoCorto)}</p>

@@ -21,6 +21,16 @@
 <!-- Trazos a tinta y recortes -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
+    <filter id="tear" x="-10%" y="-45%" width="120%" height="190%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.024 0.06" numOctaves="5" seed="4" result="big"/>
+      <feDisplacementMap in="SourceGraphic" in2="big" scale="12" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="tear-fiber" x="-10%" y="-45%" width="120%" height="190%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.16" numOctaves="3" seed="11" result="fuzz"/>
+      <feDisplacementMap in="SourceGraphic" in2="fuzz" scale="7" xChannelSelector="R" yChannelSelector="G" result="fuzzy"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.024 0.06" numOctaves="5" seed="4" result="big"/>
+      <feDisplacementMap in="fuzzy" in2="big" scale="12" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
     <clipPath id="heart-clip" clipPathUnits="objectBoundingBox">
       <path d="M.5 .93C.2 .74 0 .54 0 .31 0 .13 .13 0 .29 0 .39 0 .46 .06 .5 .15 .54 .06 .61 0 .71 0 .87 0 1 .13 1 .31 1 .54 .8 .74 .5 .93Z"/>
     </clipPath>
@@ -58,7 +68,7 @@
 
   <!-- 1. Todavía no se puede abrir -->
   <section id="lock" class="screen paper rose hidden" aria-live="polite">
-    <div class="strip-wrap strip-top"><div class="strip" data-torn="b"></div></div>
+    <div class="strip-wrap strip-top"><div class="strip torn"></div></div>
     <div class="lock-body">
       <div class="calendar place" style="--r:-3deg">
         <span class="tape" style="--r:4deg"></span>
@@ -68,16 +78,16 @@
       </div>
       <p class="type small-caps">se abre en</p>
       <p class="countdown"><b id="cd-d">0</b> días <b id="cd-h">00</b>h <b id="cd-m">00</b>m <b id="cd-s">00</b>s</p>
-      <div class="note-wrap"><p class="note hand" data-torn="tb">todavía no, pelona… ya sé que eres bien curiosa</p></div>
+      <div class="note-wrap"><p class="note hand torn">todavía no, pelona… ya sé que eres bien curiosa</p></div>
     </div>
     <svg class="ink ink-heart-l"><use href="#d-heart"/></svg>
     <svg class="ink ink-spark-l"><use href="#d-sparkle"/></svg>
-    <div class="strip-wrap strip-bottom"><div class="strip" data-torn="t"></div></div>
+    <div class="strip-wrap strip-bottom"><div class="strip torn"></div></div>
   </section>
 
   <!-- 2. El sobre -->
   <section id="intro" class="screen paper rose hidden">
-    <div class="strip-wrap strip-top"><div class="strip" data-torn="b"></div></div>
+    <div class="strip-wrap strip-top"><div class="strip torn"></div></div>
     <div class="intro-body">
       <p class="type small-caps">para</p>
       <h1 class="intro-name script"><span id="intro-name">Sofía Liliana</span></h1>
@@ -95,7 +105,7 @@
     </div>
     <svg class="ink ink-flower-r"><use href="#d-flower"/></svg>
     <svg class="ink ink-spark-l"><use href="#d-sparkle"/></svg>
-    <div class="strip-wrap strip-bottom"><div class="strip" data-torn="t"></div></div>
+    <div class="strip-wrap strip-bottom"><div class="strip torn"></div></div>
   </section>
 
   <!-- 3. Las historias -->
