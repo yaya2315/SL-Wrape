@@ -1,0 +1,86 @@
+// ============================================================
+//  CONTENIDO DEL REGALO — edita aquí los textos, fotos y fechas
+// ============================================================
+window.CONTENIDO = {
+  ella: "Sofía Liliana",
+  ellaCorto: "Sofía",
+  yo: "Leonardo",
+  yoCorto: "Leo",
+
+  // Día en que se hicieron novios (hora de Centroamérica, UTC-6)
+  inicio: "2023-07-20T00:00:00-06:00",
+
+  // Cuándo se puede abrir: 24 de diciembre de 2026 a las 0:00 (UTC-6)
+  apertura: "2026-12-24T00:00:00-06:00",
+
+  portada: "assets/fotos/portada.jpg",
+
+  // Números divertidos (cámbialos por los que quieras)
+  cifras: [
+    { numero: 3759, texto: "besos", nota: "(aprox., y me quedo corto)", icono: "i-heart" },
+    { numero: 1253, texto: "papas fritas que me robaste", nota: "mínimo una por día", icono: "i-fries" },
+    { numero: 96, texto: "hamburguesas compartidas", nota: "y contando", icono: "i-burger" },
+  ],
+
+  apodos: [
+    "mi botellita de ketchup",
+    "mi cosita linda",
+    "mi squishi",
+    "mi melocotón",
+    "mi enojona",
+    "pelona",
+    "jamonosa",
+  ],
+
+  // Los 5 momentos, en orden
+  momentos: [
+    {
+      foto: "assets/fotos/primera.jpg",
+      titulo: "Nuestra primera foto",
+      fecha: "antes de ser novios",
+      texto: "Todavía no éramos novios… pero ya estábamos juntitos.",
+      color: "#bfe3ff",
+    },
+    {
+      foto: "assets/fotos/colegio.jpg",
+      titulo: "Los dos de azul",
+      fecha: "en el cole",
+      texto: "Uno de mis recuerdos más lindos del colegio: tú y yo, como siempre.",
+      color: "#ffd6e5",
+    },
+    {
+      foto: "assets/fotos/dieciseis.jpg",
+      titulo: "Tus 16",
+      fecha: "15 de noviembre de 2024",
+      texto: "Tu cumple, tu koala gigante y yo dormido en tu hombro.",
+      color: "#fff1b8",
+    },
+    {
+      foto: "assets/fotos/sombrero.jpg",
+      titulo: "El día del sombrero",
+      fecha: "un día muy lindo",
+      texto: "El Sombrero Seleccionador lo tuvo clarísimo: tu casa es conmigo.",
+      color: "#e9dcff",
+    },
+    {
+      foto: "assets/fotos/anillo.jpg",
+      titulo: "Tu anillo de promesa",
+      fecha: "15 de noviembre de 2025",
+      texto: "Comida mexicana, tus 17 y una promesa que pienso cumplir.",
+      color: "#ffc9c9",
+    },
+  ],
+
+  // La carta. {dias} se cambia solo por los días que llevan juntos.
+  carta: [
+    "Feliz Navidad, mi botellita de ketchup.",
+    "Ya son {dias} días desde aquel 20 de julio de 2023, y me sigue pasando lo mismo: te veo y se me olvida todo lo demás.",
+    "Gracias por cada recreo, por cada cumple, por las papas que me robas y por los enojos que se te quitan con una hamburguesa. Gracias por aguantarme, por cuidarme y por dejarme cuidarte.",
+    "Hace poco te prometí algo con un anillo, y aquí te lo vuelvo a decir: lo voy a cumplir.",
+    "Te quiero muchísimo, mi squishi.",
+  ],
+
+  // Opcional: rutas a archivos de audio, por ejemplo "assets/audio/cancion.mp3"
+  cancion: null,
+  notaDeVoz: null,
+};
