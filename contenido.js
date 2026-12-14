@@ -71,6 +71,53 @@ window.CONTENIDO = {
     },
   ],
 
+  // Videos (van después de los momentos, intercalados con el álbum)
+  videos: [
+    {
+      video: "assets/videos/anillo.mp4",
+      poster: "assets/videos/anillo.jpg",
+      titulo: "El día de tu anillo",
+      fecha: "15 · nov · 2025",
+      texto: "y tú presumiéndolo toda contenta",
+    },
+    {
+      video: "assets/videos/cole.mp4",
+      poster: "assets/videos/cole.jpg",
+      titulo: "Un día cualquiera en el cole",
+      fecha: "29 · ago · 2025",
+      texto: "hasta los días normales son bonitos contigo",
+    },
+    {
+      video: "assets/videos/excursion.mp4",
+      poster: "assets/videos/excursion.jpg",
+      titulo: "La excursión",
+      fecha: "31 · jul · 2026",
+      texto: "tu risa es mi sonido favorito",
+    },
+  ],
+
+  // Páginas del álbum (4 fotos cada una). "pos" mueve el encuadre de la foto.
+  album: [
+    {
+      titulo: "más de nosotros",
+      fotos: [
+        { foto: "assets/fotos/arbol.jpg", pie: "feb 2024", pos: "70% 40%" },
+        { foto: "assets/fotos/beso-cole.jpg", pie: "mar 2024", pos: "50% 60%" },
+        { foto: "assets/fotos/paz.jpg", pie: "ene 2025", pos: "60% 50%" },
+        { foto: "assets/fotos/caritas.jpg", pie: "ene 2025", pos: "50% 75%" },
+      ],
+    },
+    {
+      titulo: "y más…",
+      fotos: [
+        { foto: "assets/fotos/corazon.jpg", pie: "jul 2025", pos: "50% 50%" },
+        { foto: "assets/fotos/sombrero2.jpg", pie: "con el sombrero", pos: "50% 40%" },
+        { foto: "assets/fotos/filtro.jpg", pie: "ene 2025", pos: "50% 75%" },
+        { foto: "assets/fotos/feria.jpg", pie: "ago 2026", pos: "50% 45%" },
+      ],
+    },
+  ],
+
   // La carta. {dias} se cambia solo por los días que llevan juntos.
   carta: [
     "Feliz Navidad, mi botellita de ketchup.",

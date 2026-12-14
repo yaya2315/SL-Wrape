@@ -78,7 +78,7 @@
   // ---------- historias ----------
   const dias = diasJuntos();
   const stories = [];
-  const add = (html, { cls = "", dur = 7000, bg = "" } = {}) => stories.push({ html, cls, dur, bg });
+  const add = (html, { cls = "", dur = 7000, bg = "", video = false } = {}) => stories.push({ html, cls, dur, bg, video });
   const fotos = Object.fromEntries(C.momentos.map((m) => [m.foto.split("/").pop().replace(".jpg", ""), m.foto]));
 
   // Portada
@@ -209,6 +209,48 @@
       </div>`, { bg: m.color, dur: 7500 });
   });
 
+  // Videos y álbum, intercalados
+  const videoStory = (v, i) => {
+    const side = i % 2 ? -1 : 1;
+    add(`
+      <div class="moment vstory">
+        <div class="moment-num fade" style="--d:.1s"><small>en video</small><span>▶</span></div>
+        <figure class="photo vframe place" style="--r:${side * 2}deg;--d:.2s">
+          <span class="tape ${tapes[(i + 1) % tapes.length]}" style="--r:${-side * 5}deg"></span>
+          <video src="${v.video}" poster="${v.poster || ""}" playsinline webkit-playsinline preload="metadata"></video>
+          <button class="sound" type="button" hidden>toca para escuchar 🔊</button>
+        </figure>
+        <div class="cap-wrap place" style="--d:.6s;--r2:${-side * 2}deg">
+          <div class="caption torn">
+            <span class="stamp">${esc(v.fecha)}</span>
+            <h3>${esc(v.titulo)}</h3>
+            <p>${esc(v.texto)}</p>
+          </div>
+        </div>
+      </div>`, { bg: ["#e2cbb8", "#d3b6bb", "#cfcfb8"][i % 3], dur: 15000, video: true });
+  };
+  const albumStory = (a, i) => {
+    const r = i % 2 ? [3, -4, -2, 4] : [-4, 3, 4, -3];
+    add(`
+      <div class="album">
+        <h2 class="title-script place" style="--d:.1s">${esc(a.titulo)}</h2>
+        <div class="album-grid">
+          ${a.fotos.slice(0, 4).map((f, k) => `
+            <figure class="photo polaroid a${k} place" style="--r:${r[k]}deg;--d:${0.3 + k * 0.3}s">
+              <span class="tape ${tapes[k]}" style="--r:${-r[k] * 1.5}deg"></span>
+              <img src="${f.foto}" alt="" style="object-position:${f.pos || "50% 50%"}">
+              <figcaption class="hand">${esc(f.pie || "")}</figcaption>
+            </figure>`).join("")}
+        </div>
+        ${ink(i % 2 ? "d-star" : "d-heart", "album-ink")}
+      </div>`, { bg: i % 2 ? "#e6c9c5" : "#d4bd9c", dur: 8000 });
+  };
+  const vids = C.videos || [], albs = C.album || [];
+  for (let k = 0; k < Math.max(vids.length, albs.length); k++) {
+    if (vids[k]) videoStory(vids[k], k);
+    if (albs[k]) albumStory(albs[k], k);
+  }
+
   // Carta
   const parrafos = C.carta.map((p) => `<p>${esc(p).replace("{dias}", fmt(dias))}</p>`).join("");
   add(`
@@ -236,6 +278,32 @@
   dressPaper(document);
   const els = [...stage.children];
   const fills = [...bars.querySelectorAll("i")];
+  const vidOf = (i) => (stories[i] && stories[i].video ? els[i].querySelector("video") : null);
+  els.forEach((el, i) => {
+    const v = vidOf(i);
+    if (!v) return;
+    v.addEventListener("loadedmetadata", () => { if (v.duration) stories[i].dur = v.duration * 1000; });
+    const btn = el.querySelector(".sound");
+    btn.addEventListener("click", () => { v.muted = false; btn.hidden = true; if (!paused) v.play().catch(() => {}); });
+  });
+  function playVideo(i) {
+    const v = vidOf(i);
+    if (!v) return;
+    const btn = els[i].querySelector(".sound");
+    v.currentTime = 0;
+    v.muted = false;
+    v.play().then(() => { btn.hidden = true; }).catch(() => {
+      v.muted = true; btn.hidden = false;
+      v.play().catch(() => {});
+    });
+    // precarga los siguientes videos
+    for (let k = i + 1; k < Math.min(stories.length, i + 4); k++) { const n = vidOf(k); if (n) n.preload = "auto"; }
+  }
+  function setPaused(p) {
+    paused = p;
+    const v = vidOf(cur);
+    if (v) { if (p) v.pause(); else v.play().catch(() => {}); }
+  }
 
   let cur = -1, elapsed = 0, last = 0, paused = false, raf = 0;
   const countTimers = [];
@@ -262,7 +330,7 @@
   function go(i) {
     if (i < 0) i = 0;
     if (i >= stories.length) return;
-    if (cur >= 0) els[cur].classList.remove("active");
+    if (cur >= 0) { els[cur].classList.remove("active"); const pv = vidOf(cur); if (pv) pv.pause(); }
     cur = i;
     fills.forEach((f, k) => (f.style.width = k < cur ? "100%" : "0%"));
     const el = els[cur];
@@ -271,13 +339,20 @@
     const letter = el.querySelector(".letter");
     if (letter) letter.scrollTop = 0;
     runCounts(el);
+    playVideo(cur);
     elapsed = 0;
     last = performance.now();
   }
+  // siguiente historia precargada desde el inicio
+  for (let k = 0; k < 3; k++) { const n = vidOf(k); if (n) n.preload = "auto"; }
 
   function loop(t) {
     const s = stories[cur];
-    if (!paused && s && s.dur) {
+    const v = vidOf(cur);
+    if (v) {
+      if (v.duration) fills[cur].style.width = Math.min(100, (v.currentTime / v.duration) * 100) + "%";
+      if (v.ended) go(cur + 1);
+    } else if (!paused && s && s.dur) {
       elapsed += t - last;
       fills[cur].style.width = Math.min(100, (elapsed / s.dur) * 100) + "%";
       if (elapsed >= s.dur) go(cur + 1);
@@ -294,7 +369,7 @@
   stage.addEventListener("pointerdown", (e) => {
     if (e.target.closest("button, audio, a")) return;
     downAt = performance.now(); downX = e.clientX; downY = e.clientY; moved = false;
-    holdTimer = setTimeout(() => { paused = true; pauseHint.classList.add("on"); }, 220);
+    holdTimer = setTimeout(() => { setPaused(true); pauseHint.classList.add("on"); }, 220);
   });
   stage.addEventListener("pointermove", (e) => {
     if (downAt && Math.hypot(e.clientX - downX, e.clientY - downY) > 10) moved = true;
@@ -304,7 +379,8 @@
     clearTimeout(holdTimer);
     const quick = performance.now() - downAt < 220;
     downAt = 0;
-    paused = false; pauseHint.classList.remove("on");
+    if (paused) setPaused(false);
+    pauseHint.classList.remove("on");
     if (!quick || moved || e.type === "pointercancel") return;
     const r = stage.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width;
@@ -320,7 +396,7 @@
     if (e.key === "ArrowRight") go(cur + 1);
     if (e.key === "ArrowLeft") go(cur - 1);
   });
-  document.addEventListener("visibilitychange", () => { paused = document.hidden; });
+  document.addEventListener("visibilitychange", () => { if (cur >= 0) setPaused(document.hidden); });
   stage.querySelector(".replay").addEventListener("click", () => go(0));
 
   // ---------- abrir el sobre ----------

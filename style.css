@@ -364,6 +364,32 @@ img { -webkit-user-drag: none; }
 .caption p { font-family: var(--hand); font-size: 1.55rem; line-height: 1; color: var(--ink-soft); margin-top: 2px; }
 .moment .ink { width: 44px; height: 44px; right: 0; top: 0; }
 
+/* Videos */
+.vframe { padding-bottom: 12px; }
+.vframe video {
+  display: block; height: min(50dvh, 460px); width: auto; max-width: 100%; aspect-ratio: 9 / 16;
+  object-fit: cover; background: #2b1a17;
+}
+.sound {
+  position: absolute; left: 50%; bottom: 26px; translate: -50% 0; z-index: 4;
+  font-family: var(--type); font-size: .8rem; color: var(--cream); white-space: nowrap;
+  background: rgba(90, 47, 39, .82); border: 0; padding: 9px 14px; cursor: pointer;
+}
+
+/* Álbum */
+.album { flex: 1; display: flex; flex-direction: column; position: relative; }
+.album .title-script { text-align: center; font-size: 3.6rem; }
+.album-grid { position: relative; flex: 1; margin-top: 8px; }
+.album-grid .photo { position: absolute; width: 54%; }
+.album-grid .photo img { aspect-ratio: 4 / 5; height: auto; }
+.album-grid figcaption { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 1.45rem; line-height: 1; color: var(--ink); }
+.album-grid .tape { top: -11px; left: calc(50% - 46px); width: 78px; }
+.album-grid .a0 { left: 0; top: 0; z-index: 2; }
+.album-grid .a1 { right: 0; top: 4%; z-index: 3; width: 51%; }
+.album-grid .a2 { left: 3%; top: 47%; z-index: 4; width: 51%; }
+.album-grid .a3 { right: 0; top: 51%; z-index: 5; }
+.album-ink { width: 40px; height: 40px; left: 2%; bottom: 0; }
+
 /* Carta */
 .s-letter { --bg: var(--rose-deep); }
 .letter-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; align-items: center; position: relative; }
