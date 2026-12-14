@@ -7,11 +7,52 @@
 
   const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const icon = (id, cls = "") => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const ink = (id, cls = "") => `<svg class="ink ${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const sticker = (name, cls = "") => {
+    const src = C.stickers && C.stickers[name];
+    return src ? `<img class="sticker ${cls}" src="${src}" alt="">` : "";
+  };
   const diasJuntos = () => Math.max(0, Math.floor((Date.now() - Date.parse(C.inicio)) / DAY));
 
   document.querySelectorAll(".js-yo-corto").forEach((el) => (el.textContent = C.yoCorto));
   $("#intro-name").textContent = C.ella;
+  $("#head-avatar").src = C.portada;
+
+  // ---------- papel roto, sellos y tickets ----------
+  const rng = (seed) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  function tornClip(edges, seed, amp = 5) {
+    const r = rng(seed);
+    const n = 30;
+    const j = () => (r() < 0.15 ? amp * 1.6 : amp) * r();
+    const p = [];
+    if (edges.includes("t")) for (let i = 0; i <= n; i++) p.push(`${(i / n) * 100}% ${j().toFixed(1)}px`);
+    else p.push("0 0", "100% 0");
+    if (edges.includes("r")) for (let i = 0; i <= n; i++) p.push(`calc(100% - ${j().toFixed(1)}px) ${(i / n) * 100}%`);
+    if (edges.includes("b")) for (let i = 0; i <= n; i++) p.push(`${100 - (i / n) * 100}% calc(100% - ${j().toFixed(1)}px)`);
+    else p.push("100% 100%", "0 100%");
+    if (edges.includes("l")) for (let i = 0; i <= n; i++) p.push(`${j().toFixed(1)}px ${100 - (i / n) * 100}%`);
+    return `polygon(${p.join(",")})`;
+  }
+  function zigzag(teeth = 22, h = 8) {
+    const p = ["0 0", "100% 0"];
+    for (let i = 0; i <= teeth * 2; i++) p.push(`${100 - (i / (teeth * 2)) * 100}% calc(100% - ${i % 2 ? h : 0}px)`);
+    return `polygon(${p.join(",")})`;
+  }
+  function blob(seed) {
+    const r = rng(seed), p = [];
+    for (let i = 0; i < 26; i++) {
+      const a = (i / 26) * Math.PI * 2, rad = 46 + r() * 4;
+      p.push(`${(50 + rad * Math.cos(a)).toFixed(1)}% ${(50 + rad * Math.sin(a)).toFixed(1)}%`);
+    }
+    return `polygon(${p.join(",")})`;
+  }
+  function dressPaper(root) {
+    root.querySelectorAll("[data-torn]").forEach((el, i) => {
+      el.style.clipPath = tornClip(el.dataset.torn, 7 + i * 131 + el.textContent.length, +(el.dataset.amp || 5));
+    });
+    root.querySelectorAll("[data-zigzag]").forEach((el) => (el.style.clipPath = zigzag()));
+    root.querySelectorAll("[data-blob]").forEach((el, i) => (el.style.clipPath = blob(31 + i)));
+  }
 
   // ---------- pantallas ----------
   const show = (id) => {
@@ -28,132 +69,171 @@
       show("intro");
       return;
     }
-    const d = Math.floor(left / DAY);
-    const h = Math.floor((left % DAY) / 3600000);
-    const m = Math.floor((left % 3600000) / 60000);
-    const s = Math.floor((left % 60000) / 1000);
-    $("#cd-d").textContent = d;
-    $("#cd-h").textContent = String(h).padStart(2, "0");
-    $("#cd-m").textContent = String(m).padStart(2, "0");
-    $("#cd-s").textContent = String(s).padStart(2, "0");
+    $("#cd-d").textContent = Math.floor(left / DAY);
+    $("#cd-h").textContent = String(Math.floor((left % DAY) / 3600000)).padStart(2, "0");
+    $("#cd-m").textContent = String(Math.floor((left % 3600000) / 60000)).padStart(2, "0");
+    $("#cd-s").textContent = String(Math.floor((left % 60000) / 1000)).padStart(2, "0");
   }
 
-  // ---------- construir historias ----------
+  // ---------- historias ----------
   const dias = diasJuntos();
   const stories = [];
   const add = (html, { cls = "", dur = 7000, bg = "" } = {}) => stories.push({ html, cls, dur, bg });
+  const fotos = Object.fromEntries(C.momentos.map((m) => [m.foto.split("/").pop().replace(".jpg", ""), m.foto]));
 
   // Portada
   add(`
     <div class="cover">
-      <div class="cover-card pop" style="--d:.15s">
-        <b class="cover-year">2026</b>
-        <i class="cover-sub">nuestro wrapped</i>
-        <small>para ${esc(C.ellaCorto)}, de ${esc(C.yoCorto)}</small>
+      <div class="cover-head">
+        <p class="kicker fade" style="--d:.1s">nuestro</p>
+        <h1 class="title-script place" style="--d:.2s">wrapped</h1>
+        <p class="cover-year fade" style="--d:.45s">2026</p>
       </div>
-      <figure class="polaroid cover-photo pop" style="--d:.55s">
-        <img src="${C.portada}" alt="Sofía y Leo sacando la lengua">
-        <figcaption>nosotros ♥</figcaption>
-      </figure>
-      ${icon("i-bow", "st st-bow pop")}
-      ${icon("i-spark", "st st-spark1 pop")}
-      ${icon("i-heart", "st st-heart1 pop")}
-    </div>`, { cls: "s-cover", dur: 6500 });
+      <div class="collage">
+        <figure class="photo p-left place" style="--r:-6deg;--d:.5s">
+          <span class="tape cream" style="--r:-8deg"></span>
+          <img src="${fotos.colegio || C.portada}" alt="">
+        </figure>
+        <div class="heart-photo place" style="--d:.8s"><img src="${C.portada}" alt="Sofía y Leo"></div>
+        <figure class="photo p-right place" style="--r:5deg;--d:1.05s">
+          <span class="tape" style="--r:7deg"></span>
+          <img src="${fotos.anillo || C.portada}" alt="">
+        </figure>
+        <div class="cover-note-wrap place" style="--d:1.4s">
+          <p class="cover-note hand" data-torn="tblr" data-amp="3">para ${esc(C.ellaCorto)}, de ${esc(C.yoCorto)}</p>
+        </div>
+        ${sticker("snoopy")}
+      </div>
+      ${ink("d-sparkle", "ink-a")}
+      ${ink("d-flower", "ink-b")}
+    </div>`, { bg: "#e6c9c5", dur: 7000 });
 
-  // Días juntos
+  // Días juntos: boleto
   add(`
-    <div class="center">
-      <p class="kicker pop" style="--d:.1s">Desde el 20 de julio de 2023…</p>
-      <p class="big-num pop" style="--d:.3s"><span data-count="${dias}">0</span></p>
-      <p class="big-label pop" style="--d:.5s">días juntos</p>
-      <p class="pill pop" style="--d:1.4s">son ${fmt(dias * 24)} horas aguantándome 😅</p>
-      ${icon("i-heart", "st st-h-a pop")}
-      ${icon("i-heart", "st st-h-b pop")}
-      ${icon("i-spark", "st st-s-a pop")}
-    </div>`, { cls: "s-days", dur: 7000 });
+    <div class="days">
+      <div class="ticket-wrap place" style="--d:.15s">
+        <div class="ticket">
+          <div class="ticket-top"><span>boleto nº 0001</span><span>admite 2</span></div>
+          <p class="ticket-since">desde el 20 · 07 · 2023</p>
+          <p class="ticket-num"><span data-count="${dias}" data-delay="500">0</span></p>
+          <p class="ticket-label script">días juntos</p>
+          <div class="ticket-perf"></div>
+          <p class="ticket-foot">= ${fmt(dias * 24)} horas aguantándome</p>
+        </div>
+      </div>
+      <p class="days-note fade" style="--d:2.1s">…y los que faltan</p>
+      ${ink("d-heart", "ink-arrow")}
+      ${ink("d-star", "ink-star")}
+      ${sticker("kitty")}
+    </div>`, { bg: "#d4bd9c", dur: 7000 });
 
-  // Cifras
+  // Cifras: ticket de compra
   add(`
     <div class="stats">
-      <h2 class="h2 pop" style="--d:.1s">Nosotros<br><i>en cifras</i></h2>
-      <ul>
-        ${C.cifras.map((c, i) => `
-          <li class="pop" style="--d:${0.45 + i * 0.55}s">
-            ${icon(c.icono, "stat-ico")}
-            <div>
-              <b data-count="${c.numero}" data-delay="${450 + i * 550}">0</b>
-              <span>${esc(c.texto)}</span>
-              <small>${esc(c.nota)}</small>
-            </div>
-          </li>`).join("")}
-      </ul>
-    </div>`, { cls: "s-stats", dur: 8500 });
+      <div class="receipt-wrap place" style="--d:.15s">
+        <div class="receipt" data-zigzag>
+          <div class="receipt-head">
+            <b>SOFÍA &amp; LEO</b>
+            <small>ticket de consumo · desde 2023</small>
+            <small>24/12/2026 · 00:00</small>
+          </div>
+          <hr class="rule">
+          ${C.cifras.map((c, i) => `
+            <div class="line fade" style="--d:${0.6 + i * 0.6}s"><span>${esc(c.texto)}</span><span class="dots"></span><b data-count="${c.numero}" data-delay="${600 + i * 600}">0</b></div>
+            <p class="line-note fade" style="--d:${0.6 + i * 0.6}s">${esc(c.nota)}</p>`).join("")}
+          <hr class="rule">
+          <div class="line total fade" style="--d:${0.8 + C.cifras.length * 0.6}s"><span>TOTAL</span><span class="dots"></span><span class="script">te quiero</span></div>
+          <p class="receipt-foot">gracias por su preferencia ♥<br>vuelva siempre</p>
+          <div class="barcode"></div>
+        </div>
+      </div>
+      ${ink("d-heart", "ink-heart")}
+      ${sticker("melody")}
+    </div>`, { bg: "#d3b6bb", dur: 8500 });
 
   // Apodos
-  const rot = [-6, 4, -3, 7, -5, 3, -8, 5];
-  const tones = ["#ff8fb8", "#ffd84d", "#fff", "#bfe3ff", "#e9dcff", "#ffc9c9", "#c8f0c0"];
+  const rot = [-3, 2.5, -1.5, 3, -2.5, 1.5, -3.5, 2];
+  const tones = ["#fdfaf4", "#f3e6cf", "#f6dede", "#e6e8d6", "#fdfaf4", "#f3e6cf", "#f6dede"];
   add(`
     <div class="nicks">
-      <h2 class="h2 pop" style="--d:.1s">Todas las formas<br><i>en que te digo</i></h2>
-      <div class="chips">
-        ${C.apodos.map((a, i) => `<span class="chip pop" style="--d:${0.5 + i * 0.35}s;--r:${rot[i % rot.length]}deg;background:${tones[i % tones.length]}">${esc(a)}</span>`).join("")}
+      <div class="nicks-head">
+        <p class="kicker fade" style="--d:.1s">todas las formas</p>
+        <h2 class="title-script place" style="--d:.2s">en que te digo</h2>
       </div>
-      ${icon("i-ketchup", "ketchup pop")}
-      <p class="nicks-foot pop" style="--d:${0.6 + C.apodos.length * 0.35}s">…y todas significan lo mismo: <b>te quiero</b>.</p>
-    </div>`, { cls: "s-nicks", dur: 8000 });
+      <div class="nicks-list">
+        ${C.apodos.map((a, i) => `
+          <div class="nick-wrap place" style="--d:${0.5 + i * 0.3}s;--r:${rot[i % rot.length]}deg">
+            <p class="nick" data-torn="lr" data-amp="4" style="--bgc:${tones[i % tones.length]}">${esc(a)}</p>
+          </div>`).join("")}
+      </div>
+      <p class="nicks-foot fade" style="--d:${0.7 + C.apodos.length * 0.3}s">…y todas significan lo mismo: <b>te quiero</b></p>
+    </div>`, { bg: "#e6c9c5", dur: 8000 });
 
   // Lista de momentos
   add(`
     <div class="top5">
-      <h2 class="h2 pop" style="--d:.1s">Nuestros 5<br><i>momentos</i></h2>
-      ${icon("i-spark", "st st-top pop")}
-      <ol>
-        ${C.momentos.map((m, i) => `<li class="pop" style="--d:${0.4 + i * 0.25}s"><b>${i + 1}</b><span>${esc(m.titulo)}<small>${esc(m.fecha)}</small></span></li>`).join("")}
-      </ol>
-      <div class="thumbs pop" style="--d:1.8s">
-        ${C.momentos.map((m, i) => `<img src="${m.foto}" alt="" style="--r:${rot[i]}deg">`).join("")}
+      <div class="card-wrap place" style="--d:.15s">
+        <div class="index-card">
+          <span class="tape cream" style="--r:-3deg"></span>
+          <h2>nuestros 5 momentos</h2>
+          <ol>
+            ${C.momentos.map((m, i) => `<li class="fade" style="--d:${0.5 + i * 0.25}s"><b>0${i + 1}</b><span>${esc(m.titulo)}<small>${esc(m.fecha)}</small></span></li>`).join("")}
+          </ol>
+        </div>
       </div>
-    </div>`, { cls: "s-top5", dur: 7500 });
+      <div class="thumbs place" style="--d:1.9s">
+        ${C.momentos.map((m, i) => `<figure class="photo" style="--r:${rot[i] * 2}deg"><img src="${m.foto}" alt=""></figure>`).join("")}
+      </div>
+    </div>`, { bg: "#cfcfb8", dur: 7500 });
 
   // Cada momento
-  const decos = ["i-heart", "i-bow", "i-candy", "i-spark", "i-heart"];
+  const tapes = ["", "cream", "sage", "", "cream"];
+  const doodles = ["d-heart", "d-star", "d-flower", "d-sparkle", "d-heart"];
   C.momentos.forEach((m, i) => {
+    const side = i % 2 ? 1 : -1;
     add(`
       <div class="moment">
-        <span class="moment-num pop" style="--d:.1s">#${i + 1}</span>
-        <figure class="polaroid moment-photo pop" style="--d:.25s;--r:${i % 2 ? 2.5 : -2.5}deg">
-          <span class="tape"></span>
+        <div class="moment-num fade" style="--d:.1s"><small>momento</small><span>nº ${i + 1}</span></div>
+        <figure class="photo place" style="--r:${side * 2.5}deg;--d:.2s">
+          <span class="tape ${tapes[i]}" style="--r:${-side * 4}deg"></span>
           <img src="${m.foto}" alt="${esc(m.titulo)}">
         </figure>
-        <h3 class="moment-title pop" style="--d:.6s">${esc(m.titulo)}</h3>
-        <p class="moment-date pop" style="--d:.75s">${esc(m.fecha)}</p>
-        <p class="moment-text pop" style="--d:.95s">${esc(m.texto)}</p>
-        ${icon(decos[i], "st st-m pop")}
-      </div>`, { cls: "s-moment", dur: 7500, bg: m.color });
+        <div class="cap-wrap place" style="--d:.7s;--r2:${-side * 2}deg">
+          <div class="caption" data-torn="tblr" data-amp="3">
+            <span class="stamp">${esc(m.fecha)}</span>
+            <h3>${esc(m.titulo)}</h3>
+            <p>${esc(m.texto)}</p>
+          </div>
+        </div>
+        ${ink(doodles[i])}
+      </div>`, { bg: m.color, dur: 7500 });
   });
 
   // Carta
   const parrafos = C.carta.map((p) => `<p>${esc(p).replace("{dias}", fmt(dias))}</p>`).join("");
   add(`
     <div class="letter-wrap">
-      <article class="letter pop" style="--d:.1s">
-        ${icon("i-bow", "letter-bow")}
-        <h2>Para ${esc(C.ella)}</h2>
-        ${parrafos}
-        <p class="sign">— ${esc(C.yoCorto)}</p>
-        ${C.notaDeVoz ? `<audio class="voice" controls src="${C.notaDeVoz}"></audio>` : ""}
-        <div class="letter-doodles">${icon("i-puppy")}${icon("i-heart")}${icon("i-bunny")}</div>
-      </article>
-      <button class="replay" type="button">Ver otra vez ↺</button>
-    </div>`, { cls: "s-letter", dur: 0 });
+      <div class="letter-shadow place" style="--d:.1s">
+        <article class="letter" data-torn="t" data-amp="6">
+          <h2>Para ${esc(C.ella)}</h2>
+          ${parrafos}
+          <p class="sign">${esc(C.yoCorto)}</p>
+          ${C.notaDeVoz ? `<audio class="voice" controls src="${C.notaDeVoz}"></audio>` : ""}
+          ${ink("d-heart")}
+        </article>
+      </div>
+      <button class="replay" type="button">ver otra vez</button>
+      ${sticker("snoopy2")}
+    </div>`, { cls: "s-letter", bg: "#d8aeab", dur: 0 });
 
   // ---------- reproductor ----------
   const stage = $("#stage");
   const bars = $("#bars");
   stage.innerHTML = stories.map((s, i) =>
-    `<div class="story ${s.cls}" data-i="${i}" ${s.bg ? `style="--bg:${s.bg}"` : ""}><div class="story-inner">${s.html}</div></div>`
+    `<div class="story paper ${s.cls}" data-i="${i}" style="--bg:${s.bg || "#e6c9c5"}"><div class="story-inner">${s.html}</div></div>`
   ).join("");
   bars.innerHTML = stories.map(() => `<span class="bar"><i></i></span>`).join("");
+  dressPaper(document);
   const els = [...stage.children];
   const fills = [...bars.querySelectorAll("i")];
 
@@ -164,7 +244,6 @@
     countTimers.splice(0).forEach(clearTimeout);
     el.querySelectorAll("[data-count]").forEach((n) => {
       const target = +n.dataset.count;
-      const delay = +(n.dataset.delay || 350);
       n.textContent = "0";
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) { n.textContent = fmt(target); return; }
       countTimers.push(setTimeout(() => {
@@ -176,7 +255,7 @@
           else n.textContent = fmt(target);
         };
         requestAnimationFrame(step);
-      }, delay));
+      }, +(n.dataset.delay || 400)));
     });
   }
 
@@ -187,7 +266,6 @@
     cur = i;
     fills.forEach((f, k) => (f.style.width = k < cur ? "100%" : "0%"));
     const el = els[cur];
-    $("#stories").classList.toggle("dark", el.classList.contains("s-days"));
     void el.offsetWidth; // reinicia animaciones
     el.classList.add("active");
     const letter = el.querySelector(".letter");
@@ -243,7 +321,6 @@
     if (e.key === "ArrowLeft") go(cur - 1);
   });
   document.addEventListener("visibilitychange", () => { paused = document.hidden; });
-
   stage.querySelector(".replay").addEventListener("click", () => go(0));
 
   // ---------- abrir el sobre ----------
@@ -261,7 +338,7 @@
       cancelAnimationFrame(raf);
       last = performance.now();
       raf = requestAnimationFrame(loop);
-    }, 1500);
+    }, 1650);
   });
 
   // ---------- arranque ----------

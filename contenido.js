@@ -17,9 +17,9 @@ window.CONTENIDO = {
 
   // Números divertidos (cámbialos por los que quieras)
   cifras: [
-    { numero: 3759, texto: "besos", nota: "(aprox., y me quedo corto)", icono: "i-heart" },
-    { numero: 1253, texto: "papas fritas que me robaste", nota: "mínimo una por día", icono: "i-fries" },
-    { numero: 96, texto: "hamburguesas compartidas", nota: "y contando", icono: "i-burger" },
+    { numero: 3759, texto: "besos", nota: "(aprox., y me quedo corto)" },
+    { numero: 1253, texto: "papas fritas que me robaste", nota: "mínimo una por día" },
+    { numero: 96, texto: "hamburguesas compartidas", nota: "y contando" },
   ],
 
   apodos: [
@@ -39,35 +39,35 @@ window.CONTENIDO = {
       titulo: "Nuestra primera foto",
       fecha: "antes de ser novios",
       texto: "Todavía no éramos novios… pero ya estábamos juntitos.",
-      color: "#bfe3ff",
+      color: "#e6c9c5",
     },
     {
       foto: "assets/fotos/colegio.jpg",
       titulo: "Los dos de azul",
       fecha: "en el cole",
       texto: "Uno de mis recuerdos más lindos del colegio: tú y yo, como siempre.",
-      color: "#ffd6e5",
+      color: "#d4bd9c",
     },
     {
       foto: "assets/fotos/dieciseis.jpg",
       titulo: "Tus 16",
       fecha: "15 de noviembre de 2024",
       texto: "Tu cumple, tu koala gigante y yo dormido en tu hombro.",
-      color: "#fff1b8",
+      color: "#cfcfb8",
     },
     {
       foto: "assets/fotos/sombrero.jpg",
       titulo: "El día del sombrero",
       fecha: "un día muy lindo",
       texto: "El Sombrero Seleccionador lo tuvo clarísimo: tu casa es conmigo.",
-      color: "#e9dcff",
+      color: "#d3b6bb",
     },
     {
       foto: "assets/fotos/anillo.jpg",
       titulo: "Tu anillo de promesa",
       fecha: "15 de noviembre de 2025",
       texto: "Comida mexicana, tus 17 y una promesa que pienso cumplir.",
-      color: "#ffc9c9",
+      color: "#e2cbb8",
     },
   ],
 
@@ -83,4 +83,12 @@ window.CONTENIDO = {
   // Opcional: rutas a archivos de audio, por ejemplo "assets/audio/cancion.mp3"
   cancion: null,
   notaDeVoz: null,
+
+  // Stickers de personajes (PNG con fondo transparente), por ejemplo "assets/stickers/snoopy.png"
+  stickers: {
+    snoopy: null,  // portada
+    kitty: null,   // días juntos
+    melody: null,  // cifras
+    snoopy2: null, // carta
+  },
 };
