@@ -137,12 +137,22 @@ window.CONTENIDO = {
   },
 
   // Razones por las que te amo. Se abren como papelitos doblados.
-  // OJO: estas tres son de ejemplo, cámbialas por las tuyas.
   razones: [
-    "Por cómo te ríes, aunque te dé pena.",
-    "Porque me robas las papas y yo te dejo.",
-    "Porque hasta enojada eres lo más lindo que tengo.",
+    "Por el brillo de tus ojitos cuando nos miramos.",
+    "Por demostrar lo capaz que eres.",
+    "Por los grandes sueños que tienes.",
+    "Por lo fuerte que aprendiste a ser.",
+    "Por siempre estar cuando te necesito.",
+    "Por cada TE AMO.",
+    "Por cada caricia.",
+    "Por demostrarme lo que era verdaderamente amar.",
+    "Por cada momento inolvidable.",
+    "Por cada regalito.",
+    "Por cada cartita.",
+    "Por cada cosa que has hecho pensando en mí.",
   ],
+  // La más importante: va aparte, en un papelito sellado.
+  razonEspecial: "Porque me has enseñado a saber y aprender mucho más allá de lo que de verdad quería, junto a ti.",
 
   // Nota de voz: tú leyendo la carta. Mientras suena, cada palabra se pinta de rojo.
   notaDeVoz: "assets/audio/nota-de-voz.m4a",

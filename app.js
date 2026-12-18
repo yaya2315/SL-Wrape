@@ -283,7 +283,9 @@
 
   // Razones por las que la amo
   const razones = C.razones || [];
-  if (razones.length) {
+  const especial = C.razonEspecial || "";
+  const totalRazones = razones.length + (especial ? 1 : 0);
+  if (totalRazones) {
     const papers = ["#f3e7d4", "#efd9d4", "#e9e2cc", "#f6eee2", "#e6d2c0"];
     add(`
       <div class="reasons">
@@ -295,7 +297,12 @@
               <span class="hand">nº ${i + 1}</span>
             </button>`).join("")}
         </div>
-        <p class="reasons-count hand fade" style="--d:1s">toca cada papelito · <b>0</b> de ${razones.length}</p>
+        ${especial ? `
+        <button class="fold fold-special place" type="button" data-i="special" style="--r:-1.5deg;--d:${0.5 + razones.length * 0.08}s">
+          <span class="seal" aria-hidden="true">♥</span>
+          <span class="hand">la más importante</span>
+        </button>` : ""}
+        <p class="reasons-count hand fade" style="--d:1s">toca cada papelito · <b>0</b> de ${totalRazones}</p>
         <div class="unfold" hidden>
           <div class="unfold-paper torn" style="--paper:#fffdf6">
             <small class="hand"></small>
@@ -571,12 +578,14 @@
     const unfold = rs.querySelector(".unfold");
     const opened = new Set();
     rs.querySelectorAll(".fold").forEach((b) => b.addEventListener("click", () => {
-      const i = +b.dataset.i;
-      opened.add(i);
+      const esp = b.dataset.i === "special";
+      const i = esp ? -1 : +b.dataset.i;
+      opened.add(b.dataset.i);
       b.classList.add("opened");
       rs.querySelector(".reasons-count b").textContent = opened.size;
-      unfold.querySelector("small").textContent = `razón nº ${i + 1}`;
-      unfold.querySelector("p").textContent = razones[i];
+      unfold.classList.toggle("special", esp);
+      unfold.querySelector("small").textContent = esp ? "la más importante" : `razón nº ${i + 1}`;
+      unfold.querySelector("p").textContent = esp ? especial : razones[i];
       unfold.hidden = false;
       unfold.classList.remove("in"); void unfold.offsetWidth; unfold.classList.add("in");
     }));
