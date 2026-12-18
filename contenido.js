@@ -121,7 +121,7 @@ window.CONTENIDO = {
   // La carta: es el mismo texto que dice la nota de voz, palabra por palabra.
   carta: [
     "Feliz Navidad, mi querida botellita de ketchup.",
-    "Ya son 1.243 días desde el día 20 de julio de 2023, y me sigue pasando hasta el día de hoy lo mismo: te veo y se me olvida todo lo demás.",
+    "Ya son {dias} días desde el día 20 de julio de 2023, y me sigue pasando hasta el día de hoy lo mismo: te veo y se me olvida todo lo demás.",
     "Gracias por cada recreo, por cada cumple, por las papas que muchas veces me robas y por los enojos que se te quitan con una hamburguesa. Gracias por aguantarme, por cuidarme y por dejarme cuidarte.",
     "Hace poco te prometí algo con un anillo, y aquí te lo vuelvo a decir hasta el día de hoy: lo voy a cumplir.",
     "Te quiero muchísimo, mi squishi.",
